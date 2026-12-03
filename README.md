@@ -164,3 +164,22 @@ In doing this bivariate EDA comparing the hour-by-hour distribution of minutes f
   height="600"
   frameborder="0"
 ></iframe>
+
+
+#### Bivariate EDA #2: Audio loudness with Friends vs. Co-workers
+
+What do the audio levels look like when people are with friends or with co-workers? Below are two paired box plots of audio peak levels for friends vs. co-worker minutes. There are two plots because in the second univariate EDA, we saw in the distribution of audio peak levels that there were two similarly shaped distributions, one on the positive side and one on the negative side. In noticing this, I created a separate paired box plot for each of the two audio peak level distributions, but we see that both are in similiar in terms of the summary statistics relative to the numerical audio levels (e.g. mean, max, min), but the negative audio level paired box had quartiles which had a slightly bigger range. As to the actual question that I was attempting to answer in doing this bivariate EDA, there seems to be slight differences in summary statistics of the peak audio level between co-workers and friends, but not drastic ones. This however, can still be used as a feature in the modeling phase of this project.
+
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
