@@ -41,7 +41,7 @@ In the dataset, the name of each sensor data column starts with the group it bel
 | `watch_acceleration` | 46 | Smartwatch accelerometer: how the wrist is moving |
 | `watch_heading` | 9 | Smartwatch compass: which direction the wrist is facing |
 | `location` | 11 | Location features computed by the researchers afterward (speed, area moved, accuracy) |
-| `location_quick_features` | 6 | Simple location features computed on the phone itself |
+| `location_quick_features` | 6 | Location features computed on the phone itself |
 | `audio_naive` | 26 | Microphone summaries: the average and spread of 13 MFCCs |
 | `audio_properties` | 2 | Overall audio loudness information |
 | `discrete` | 34 | Phone states as 0/1 columns (wifi, battery, ringer mode, app state, on a call) |
@@ -69,9 +69,9 @@ There's just too many columns for me to realistically show all of them, so these
 | `discrete:app_state:is_active` | 1 if the ExtraSensory app was open on screen |
 | `discrete:on_the_phone:is_True` | 1 if the user was on a phone call |
 
-Because I'm interested in whether we can use device data to tell if someone is with others, the columns `label:WITH_FRIENDS` and `label:WITH_CO-WORKERS` are exactly what I need and what suits my project. Specifically, with these two labels in mind, this project asks: **using only phone sensor data, can we predict whether someone is with friends or with co-workers in a given minute?**
+Because I'm interested in whether we can use device data to tell if someone is with others, the columns `label:WITH_FRIENDS` and `label:WITH_CO-WORKERS` are exactly what I need and what suits my project. Specifically, with these two labels in mind, this project asks: **using only phone sensor data, can we predict whether someone is with friends or with co-workers in a given minute?** 
 
-However, before we can truly answer this, we got some data cleaning and exploring to do.
+However, before we can truly answer this, we got some data cleaning and exploring to do before we do the exciting stuff which is making a model!
 
 ---
 
@@ -98,7 +98,7 @@ rows: 29207
 
 #### A Peek at Missingness
 
-I then took a look at the missingness of each column. Below is a table of most  proportion of missing columns, sorted in descending order. I've included a few for demonstration purposes, as most columns have less than 3% missing data.
+I then took a look at the missingness of each column. Below is a table of most  proportion of missing columns, sorted in descending order. I've included a few for demonstration purposes, as most columns (in fact, all except for location sensor data) have less than 3% missing data.
 
 | Column | Proportion missing |
 |---|---|
@@ -121,13 +121,29 @@ I then took a look at the missingness of each column. Below is a table of most  
 | `location:diameter` | 0.19 |
 | `audio_naive:mfcc0:std` | 0.03 |
 
-It seems like location features (`location` and `location_quick_features`) have the most missingness out of all the sensor groups. I will perform an assessment of missingness in the next section with relevant analysis 
+It seems like location features (`location` and `location_quick_features`) have the most missingness out of all the sensor groups. I will perform an assessment of missingness in the next section with relevant analysis, but in terms of this project, we won't be using many location features except for a few.
 
+Now, let's do some data exploring. I did both univariate EDA and bivariate EDA, and I included an interesting aggregate when analyzing the data.
+
+#### Univariate EDA #1: Class (Im)balance?
+
+I wanted to see the distribution of minutes whose `with_who` column was "friends" compared to "co-workers". I'll refer to such minutes as "friends minutes" and "co-worker minutes" from now on. The purpose of this was to see if there was a major class imbalance that would affect my project's analysis and modeling impact. Below each EDA/aggregate is a graph, and here we see that there seems to be a class imbalance in terms of minutes, favored towards the number of friends minutes. 82% of minutes are friends, the 18% are co-workers. We will have to take this into account from now on and modeling appropriately to this new fact.
+
+<iframe
+  src="assets/uni_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+#### Univariate EDA #2: Audio Peak Levels
+
+Let's take a look at the max/peak audio values for users on a histogram to see if we can notice any interesting trends in the distribution. Observe that we have two distributions on the graph, and they follow a similiar shape. This does not mean the negative audio peaks are invalid data! Different phones store audio differently, so that may explain why there are a lot of negative minutes, but it looks both distributions have a similar shape. Note that the ExtraSensory dataset contains data from iPhone and Android users, so that may explain why we see two similiar but offsetted distributions, but we cannot be definitive in making this statement, so I'll consider them as two groups: "low-range" and "high-range". We will have to account for this by standarizing the values when preprocessing (done later during the modeling stages).
 
 
 <iframe
-  src="assets/fig1_test.html"
-  width="800"
+  src="assets/uni_eda_2.html"
+  width="100%"
   height="600"
   frameborder="0"
 ></iframe>
