@@ -147,3 +147,16 @@ Let's take a look at the max/peak audio values for users on a histogram to see i
   height="600"
   frameborder="0"
 ></iframe>
+
+Alright, cool. Onto Bivariate EDAs!
+
+#### Bivariate EDA #1: Friend vs. Co-worker minutes over the course of a day (by the hour)
+
+In doing this bivariate EDA comparing the hour-by-hour distribution of minutes for friends and co-workers friends, I wanted to answer the question: *do friend minutes happen more frequently at a certain time than co-worker minutes?* Indeed, friend and co-worker minute hour-by-hour distributions vary and exhibit different shapes. Co-worker minutes are concentrated from hour 6 to hour 20. Friend minutes happen at every single hour of the day, but are more concentrated from hour 11 to hour 0, towards the later half of the day. This can be explained by the work day, which usually ranges from early in the morning to the evening, hence the normally-shaped co-worker minute distribution. People that are with friends hang out throughout the day, but it's more likely that people are with friends near the end of the day when they are free from obligations like work and other tasks, so they have free time.
+
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
