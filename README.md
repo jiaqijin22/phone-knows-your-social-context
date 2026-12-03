@@ -85,9 +85,7 @@ To clean my dataset to appropriately align with my project's aim of predicting w
 4. Created a column for `hour` and `minute` 
 5. Dropped `WITH_FRIENDS`, `WITH_COWORKERS`, and `timestamp` as those columns are now redundant.
 
-After cleaning, I was left with 29,207 minutes (I will refer to rows "minutes" now, since that is more accurate to what a row represents) and 85 columns, where 4 columns were created by me (`with_who`, `time`, `hour`, `minute`) and the rest of the columns being sensor data. Below are what the first five rows of the cleaned dataset looks like. I've selected a couple columns, since it's impossible to fit all 85 columns into a viewable table.
-
-rows: 29207
+After cleaning, I was left with 29,207 minutes (I will refer to rows "minutes" now, since that is more accurate to what a row represents) and 85 columns, where 4 columns were created by me (`with_who`, `time`, `hour`, `minute`) and the rest of the columns being sensor data. Below are what the first five rows of the cleaned dataset looks like. You may want to scroll across the different columns to see what's in the cleaned dataset; beware there are a lot of columns!
 
 <div style="overflow-x: auto;" markdown="1">
 
@@ -101,13 +99,6 @@ rows: 29207
 
 </div>
 
-| uuid                                 | time                      |   hour |   location:num_valid_updates |   audio_naive:mfcc0:mean |   discrete:wifi_status:is_reachable_via_wifi | with_who   |
-|:-------------------------------------|:--------------------------|-------:|-----------------------------:|-------------------------:|---------------------------------------------:|:-----------|
-| 00EABED2-271D-49D8-B599-1D4A09240601 | 2015-10-05 14:06:01-07:00 |     14 |                            4 |                 -4.21966 |                                            1 | co-workers |
-| 00EABED2-271D-49D8-B599-1D4A09240601 | 2015-10-05 14:07:01-07:00 |     14 |                            7 |                 -7.50561 |                                            1 | co-workers |
-| 00EABED2-271D-49D8-B599-1D4A09240601 | 2015-10-05 14:08:01-07:00 |     14 |                            8 |                 -7.96677 |                                            1 | co-workers |
-| 00EABED2-271D-49D8-B599-1D4A09240601 | 2015-10-05 14:09:01-07:00 |     14 |                            8 |                 -5.36793 |                                            1 | co-workers |
-| 00EABED2-271D-49D8-B599-1D4A09240601 | 2015-10-05 14:10:31-07:00 |     14 |                            8 |                -13.4158  |                                            1 | co-workers |
 
 #### A Peek at Missingness
 
