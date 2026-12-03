@@ -4,7 +4,7 @@ Your phone tracks all kinds of data through the tiny sensors it has, and it may 
 
 <iframe
   src="assets/fig1_test.html"
-  width="1200"
+  width="800"
   height="600"
   frameborder="0"
 ></iframe>
