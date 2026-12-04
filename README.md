@@ -249,7 +249,7 @@ I wanted to find a column which the missingness of `audio_naive:mfcc0:mean` did 
 - **Test Statistic:** TVD between missingness and `app_state:is_active`
 - **Significance Level:** 0.05
 
-The observed TVD was **0.009**, with a p-value of **0.13**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
+The observed TVD was **0.009**, with a p-value of **0.117**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
 
 <iframe
   src="assets/not_mar_permutation_test.html"
