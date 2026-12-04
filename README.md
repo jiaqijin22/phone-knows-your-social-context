@@ -290,3 +290,25 @@ The data is consistent with friend and co-worker minutes following different hou
 One note of caution: to do our hypothesis test, we assumed that minutes were independent and shuffled them in a permutation test under this assumption, but in reality, minutes are not necessarily independent; a user being with friends/co-workers for one minute is correlated (strongly predicts) and has an effect with whether they are still with that group the following minute. Additionally, people are usually with a group for 'blocks' at a time, not for one minute in, one minute out, and the third minute back in. Shuffling minutes breaks these 'blocks', making shuffled TVDs smaller than what they would be. However, even with this, our observed TVD is roughly ten times larger than any shuffled TVD, so the difference is very unlikely to be due to chance (which explains why our p-value is 0.000).
 
 *Another note: 25 of the 38 users have only friends or co-worker minutes, and not both.  This will be important in our analyis later on (especially when we get to modeling, which is a few sections below). Because of this, part of the difference in hour-of-day distributions amongst friend vs. co-worker minutes may be between users and not between social contexts.*
+
+---
+
+## Framing the Prediction Problem
+
+#### Now, the exciting stuff: articulating this project's goal.
+
+##### **From phone sensor data alone, can we predict whether someone is with friends or with co-workers in a given minute?**
+
+**What**: This is a binary classification problem that predicts `with_who` (either "friends" or "co-workers"), given that the person is with one of the two options. 
+
+**Why**: I chose `with_who` as the response variable because there are potential implications which may allow a phone to adapt given that they know who the user is with (friends or co-workers). If a person is with co-workers, a phone may see this and give the user less notifications and only the important ones. This is also a reasonable response variable because my EDA and hypothesis test showed how the two groups differed by time of day (e.g. `hour`) and phone states (e.g. wifi), which indicates that sensor data are valid features to be used for modeling. Additionally, there is enough data with 29,207 observations, of which 23,860 are "friends" minutes and the remaining 5,347 are "co-worker" minutes. There is an noticeable class imbalance, but since the observations are in the thousands there is enough data for both classes to work with.
+
+**Metric**: F1. 
+- Why? Let's consider the other metrics of accuracy, precision, and recall. 
+- Accuracy can hide whether a model is truly making a correct prediction or whether it's guessing. There is potential for guessing to result in a high accuracy score, which means our model is bad but our evaluation metric says otherwise. Since majority (~82%) of the minutes are "friends" minutes, our model would get a pretty high accuracy if it simply guessed "friends" for every minute. Thus, accuracy is not a good metric for model evaluation.
+- Precision measures out of how many predictions the model marked as "positive", how many of them were true positives? That is, out of how many minutes the model predicted as "co-workers" (we'll use this as our positive here, since it's the smaller class), how many of them were actually co-workers (true positive).
+- Recall is similar to precision; out of how many minutes were actually co-workers (true positive and false negative), what fraction of them did the model correctly predict as co-worker (true positive)?
+    - using just precision or recall is not a good measure of a model's performance. Precision would fail to account for false negatives (minutes that it misses) and recall does not consider false alarms. 
+- F1 combines and balances both precision and recall in one metric, making up for the blind spot of each one. F1 is only high when both precision and recall are high, and also accounts for missed minutes and false alarms, which would drag down precision and/or recall and thus lower the F1 score as well. Therefore it is the best and most well-rounded metric out of the four metrics for this project as both kinds of wrong predictions/mistakes matter equally to us: missing a co-worker minute (false negative) and falsely labeling a friend minute as a co-worker minute (false positive). 
+
+**Information known at the time of prediction**: Since we only use phone sensor data as features, our model would only need what a phone knows in a given minute, such as time, phone states (e.g. wifi, charging), and audio captured by the phone.No other information is needed to be known at the time of prediction; no labels, because they are self-reported by the user about what they're doing and a phone would not know that, hence why our model aims to predict the label `with_who`.
