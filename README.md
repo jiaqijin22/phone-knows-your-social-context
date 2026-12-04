@@ -1,5 +1,8 @@
 # Your Phone Knows Who You're With
 
+**By Jiaqi Jin**
+*Last updated 12/04/2026*
+
 Your phone tracks all kinds of data through the tiny sensors it has, and it may know more than you think. This project aims to see if we can accurately model whether a person is with their friends or with co-workers from phone sensor data alone.
 
 ---
@@ -148,7 +151,7 @@ Let's take a look at the max/peak audio values for users on a histogram to see i
 <iframe
   src="assets/uni_eda_2.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
@@ -161,7 +164,7 @@ In doing this bivariate EDA comparing the hour-by-hour distribution of minutes f
 <iframe
   src="assets/bi_eda_1.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
@@ -401,7 +404,7 @@ The biggest improvement, however, was a precision increase for co-worker classif
 Below is a confusion matrix for the curious reader.
 
 <iframe
-  src="assets/final_model_confusion_matrix"
+  src="assets/final_model_confusion_matrix.html"
   width="100%"
   height="470"
   frameborder="0"
