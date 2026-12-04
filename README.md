@@ -173,7 +173,7 @@ What do the audio levels look like when people are with friends or with co-worke
 <iframe
   src="assets/bi_eda_2_pt1.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
@@ -230,11 +230,10 @@ The observed TVD was **0.055**, and none of the 2,000 shuffled TVDs were that la
 
 Below is a plot describing the results of the permutation test, with the observed TVD.
 
-[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
 <iframe
-  src="assets/bi_eda_1.html"
+  src="assets/mar_permutation_test.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
@@ -249,11 +248,10 @@ I wanted to find a column which the missingness of `audio_naive:mfcc0:mean` did 
 
 The observed TVD was **0.009**, with a p-value of **0.12**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
 
-[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
 <iframe
-  src="assets/bi_eda_1.html"
+  src="assets/not_mar_permutation_test.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
