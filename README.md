@@ -265,13 +265,13 @@ Cool! Now we've identified some columns which are likely NMAR and some which are
 
 Inspired by the first bivariate analysis we did where we looked at the hour-by-hour distribution of friends and co-worker minutes throughout the day, I wanted to see if this was a fluke or if they truly happened at different times of the day. Here's the setup of the hypothesis test, which more precisely is a permutation test since we do not know the underlying population distribution. To be as precise as possible, I'll be calling this "hypothesis test" as a permutation test from now on.
 
-#### Question: Do friend minutes and co-worker minutes happen at different times of the day?
+### Question: Do friend minutes and co-worker minutes happen at different times of the day?
 - **Null Hypothesis**: Friend minutes and co-worker minutes have the same distribution of hour of day; any observed difference is due to chance.
 - **Alternative Hypothesis**: Friend minutes and co-worker minutes have different distributions of hour of day.
 - **Test Statistic**: TVD between friend and co-worker hour of day distributions ; hour of day will be treated as a categorical variable 
 - **Significance Level**: 0.05
 
-Here's a visual of the permutation test.
+We performed 10,000 simulations under the null distribution in this permutation test. Here's a visual of the permutation test.
 
 [THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
 <iframe
@@ -283,13 +283,10 @@ Here's a visual of the permutation test.
 
 #### Conclusion of the Hypothesis (Permutation) Test
 
-At the 0.05 significance level, **we reject the null hypothesis that friend and co-worker minutes follow the same hour-of-day distributions**. Our hypothesis testing resulted in our observed TVD (~0.458) being statistically significant with a p-value of 0.000; under the null distribution, none of the shuffled TVDs came close, with the largest being ~0.043.
+At the 0.05 significance level, **we reject the null hypothesis that friend and co-worker minutes follow the same hour-of-day distributions**. Our hypothesis testing resulted in our observed TVD (~0.458) being statistically significant with a p-value of 0.000; under the null distribution, none of the shuffled TVDs came close, with the largest being ~0.046.
 
 The data is consistent with friend and co-worker minutes following different hour-of-day distributions. Plotting friend and co-worker minute distributions (we did this in step 2, I also included it above), we see that co-worker minutes are concentrated from hour 6 to 20, while friend minutes are distributed throughout the day and cover all possible hours. Put another way, co-worker minutes are clustered during the working day, but friend minutes peak in the evening.
 
 One note of caution: to do our hypothesis test, we assumed that minutes were independent and shuffled them in a permutation test under this assumption, but in reality, minutes are not necessarily independent; a user being with friends/co-workers for one minute is correlated (strongly predicts) and has an effect with whether they are still with that group the following minute. Additionally, people are usually with a group for 'blocks' at a time, not for one minute in, one minute out, and the third minute back in. Shuffling minutes breaks these 'blocks', making shuffled TVDs smaller than what they would be. However, even with this, our observed TVD is roughly ten times larger than any shuffled TVD, so the difference is very unlikely to be due to chance (which explains why our p-value is 0.000).
 
-Another note: 25 of the 38 users have only friends or co-worker minutes, and not both. Below we can see that. This will be important in our analyis later on (especially in step 6). Because of this, part of the difference in hour-of-day distributions amongst friend vs. co-worker minutes may be between users and not between social contexts.
-
----
-
+*Another note: 25 of the 38 users have only friends or co-worker minutes, and not both.  This will be important in our analyis later on (especially in step 6). Because of this, part of the difference in hour-of-day distributions amongst friend vs. co-worker minutes may be between users and not between social contexts.*
