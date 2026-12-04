@@ -446,3 +446,10 @@ So, in conclusion, because my final model exhibits a statistically significant p
 
 ---
 
+## Final remarks + reflection
+
+The process of doing this project was ... messy and along the way there were lots of nuances that I had to consider (which was hopefully conveyed well to you) when working with the ExtraSensory dataset. I estimate I spent around ~14-16 hours on the project itself, plus an additional ~6-8 hours on the website that you see here. 
+
+Perhaps I was a little too ambitious in my project's aim to detect whether someone is with friends or with co-workers, but I think this is a great starting point and can be a reference for any future work related to this subject matter. I'm happy with the analysis and modeling I did in this project, and I am definitely satisfied that I exercised some of the skills of a data scientist, from start to finish.
+
+Anyways, these are just my thoughts before I part. Catch you next time.
