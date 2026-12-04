@@ -273,11 +273,10 @@ Inspired by the first bivariate analysis we did where we looked at the hour-by-h
 
 We performed 10,000 simulations under the null distribution in this permutation test. Here's a visual of the permutation test.
 
-[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
 <iframe
-  src="assets/bi_eda_1.html"
+  src="assets/hypothesis_test.html"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
@@ -406,7 +405,7 @@ Below is a confusion matrix for the curious reader.
 <iframe
   src="assets/final_model_confusion_matrix"
   width="100%"
-  height="600"
+  height="470"
   frameborder="0"
 ></iframe>
 
