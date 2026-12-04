@@ -201,3 +201,62 @@ I wanted to see if phone states differed amongst minutes where users where with 
 
 ---
 
+## Assessment of Missingness
+
+In considering the missingness of the dataset, I wanted to consider two things: whether any columns are not missing at random (NMAR), and whether the missingness of some columns depended on other columns, which in other words are columns that are missing at random (MAR).
+
+#### NMAR: `location:min_speed` and `location:max_speed`
+
+In considering columns whose data are NMAR, I found two: `location:min_speed` and `location:max_speed`. Both columns have 69% missingness.
+
+When a user isn't moving, like when they're sitting or stationary, a phone likely does not report a min/max speed because there is no meaningful speed to record (i.e. speed would be close to zero), thus the missingness is determined by the value itself, which is why these two columns are likely **NMAR**. The missingness of these two columns is part of the data generating process in this dataset, thus I believe `location:min_speed` and `location:max_speed` are likely NMAR because missingness depends on the value itself. 
+
+To explain the missingness concretly, which would make these two columns MAR, I would want to collect additional information how many steps the user took in that minute (0 would explain why the data is missing) and specific GPS information like whether the GPS was on and the quality of the signal, since that's how phones compute speeds. Knowing this information would greatly explain the missingness in `location:min_speed` and `location:max_speed` and thereby make these two columns likely MAR dependent instead of NMAR.
+
+#### Missingness Dependency (MAR)
+
+Some columns may be missing at random (MAR), dependent on some other column, or multiple columns. A natural one to look at in the dataset would be audio and whether its missingness is dependent on phone data or specific sensor data. The column we'll be exploring is `audio_naive:mfcc0:mean`, which is the average 'energy'/loudness of an audio clip (avg loudness of a user's recorded 20 seconds for our project). Without any testing, we can already begin to (somewhat) infer that this column may be MAR dependent on feature columns like phone states, i.e. whether someone's on the phone with another person! But we won't know if `audio_naive:mfcc0:mean` is MAR until we run a couple permutation tests!
+
+Let's run a permutation test to see if the missingness of `audio_naive:mfcc0:mean` is likely MAR dependent on `discrete:on_the_phone:is_True` (whether a user was on a phone call or not). Using total variation distance (TVD) as our test statistic because we have two categorical variables (missingness and `on_the_phone`). Below is the setup and results.
+
+- **Null hypothesis:** The distribution of `on_the_phone` is the same whether or not `audio_naive:mfcc0:mean` is missing
+- **Alternative hypothesis:** The distribution of `on_the_phone` is different when `audio_naive:mfcc0:mean` is missing vs. not missing
+- **Test Statistic:**: TVD between missingness and `on_the_phone`
+- **Significance Level:**: 0.05
+
+To simulate the null, we shuffle the missingness column 2,000 times, and compute the TVD each time. We then compare our observed TVD to these shuffled TVDs, at the 0.05 significance level.
+
+The observed TVD was **0.055**, and none of the 2,000 shuffled TVDs were that large (p=0.000), so we **reject the null hypothesis**. The missingness of `audio_naive:mfcc0:mean` does depend on `on_the_phone`. Thinking about it in the larger picture, a phone likely can't record audio for the app while the microphone is in use for the call, and this permutation supports that `audio_naive:mfcc0:mean` is likely MAR dependent on `discrete:on_the_phone:is_True`.
+
+Below is a plot describing the results of the permutation test, with the observed TVD.
+
+[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+#### Same column, but missingness non-dependent
+
+I wanted to find a column which the missingness of `audio_naive:mfcc0:mean` did not depend on. I chose `app_state:is_active` (whether the ExtraSensory app was open on the phone) as the other column to run a permutation test against. Below is the setup and findings.
+
+- **Null hypothesis:** The distribution of `app_state:is_active` is the same whether or not `audio_naive:mfcc0:mean` is missing
+- **Alternative hypothesis:** The distribution of `app_state:is_active` is different when `audio_naive:mfcc0:mean` is missing vs. not missing
+- **Test Statistic:** TVD between missingness and `app_state:is_active`
+- **Significance Level:** 0.05
+
+The observed TVD was **0.009**, with a p-value of **0.12**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
+
+[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+Cool! Now we've identified some columns which are likely NMAR and some which are likely MAR (or not). One last thing to do, which is to perform a hypothesis test that let's us explore and frame our project purpose just a bit more.
+
+---
