@@ -1,0 +1,10 @@
+---
+---
+
+@import "jekyll-theme-minimal";
+
+/* widen the main text column on laptop/desktop screens only */
+@media screen and (min-width: 1140px) {
+  .wrapper { width: 1100px; }
+  section { width: 760px; }
+}
