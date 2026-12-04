@@ -125,7 +125,7 @@ I then took a look at the missingness of each column. Below is a table of most  
 | `location:diameter` | 0.19 |
 | `audio_naive:mfcc0:std` | 0.03 |
 
-It seems like location features (`location` and `location_quick_features`) have the most missingness out of all the sensor groups. I will perform an assessment of missingness in the next section with relevant analysis, but in terms of this project, we won't be using many location features except for a few.
+It seems like location features (`location` and `location_quick_features`) have the most missingness out of all the sensor groups. I will perform an assessment of missingness in the next section with relevant analysis, but in terms of this project, we won't be using many location features except for a few. Also note that **I will take care of imputing missing values for columns I use as features in the modeling section**, which is a bit further down the scrollbar. 
 
 Now, let's do some data exploring. I did both univariate EDA and bivariate EDA, and I included an interesting aggregate when analyzing the data.
 
@@ -197,7 +197,7 @@ I wanted to see if phone states differed amongst minutes where users where with 
 | `discrete:ringer_mode:is_silent_with_vibrate` | 0.188 | 0.130 |
 | `discrete:on_the_phone:is_True` | 0.003 | 0.004 |
 
-*Note: Since the `discrete:wifi_status:is_reachable_via_wwan` is 0 for both co-workers and friends, we can drop this column from our dataset as it does not provide any meaningful information.*
+*Note: Since the `discrete:wifi_status:is_reachable_via_wwan` is 0 for both co-workers and friends, I dropped this column from our dataset as it does not provide any meaningful information.*
 
 ---
 
@@ -295,7 +295,7 @@ One note of caution: to do our hypothesis test, we assumed that minutes were ind
 
 ## Framing the Prediction Problem
 
-#### Now, the exciting stuff: articulating this project's goal.
+#### Now, the exciting stuff: articulating this project's goal. Hopefully you already had a good sense of what all of this was leading up to.
 
 ##### **From phone sensor data alone, can we predict whether someone is with friends or with co-workers in a given minute?**
 
@@ -312,3 +312,49 @@ One note of caution: to do our hypothesis test, we assumed that minutes were ind
 - F1 combines and balances both precision and recall in one metric, making up for the blind spot of each one. F1 is only high when both precision and recall are high, and also accounts for missed minutes and false alarms, which would drag down precision and/or recall and thus lower the F1 score as well. Therefore it is the best and most well-rounded metric out of the four metrics for this project as both kinds of wrong predictions/mistakes matter equally to us: missing a co-worker minute (false negative) and falsely labeling a friend minute as a co-worker minute (false positive). 
 
 **Information known at the time of prediction**: Since we only use phone sensor data as features, our model would only need what a phone knows in a given minute, such as time, phone states (e.g. wifi, charging), and audio captured by the phone.No other information is needed to be known at the time of prediction; no labels, because they are self-reported by the user about what they're doing and a phone would not know that, hence why our model aims to predict the label `with_who`.
+
+---
+
+## Baseline Model
+
+Before I even explain my baseline model and its performance, I want to point out how I split my dataset and the rationale behind it. Recall that in the hypothesis test conclusion, I noted that 25 of the 38 users have only friends or co-worker minutes, and not both. If I blindly split the dataset by minutes (rows), it would be problematic because that would encourage a model to learn to recognize individual users and their respective phones (the model could only generalize to minutes for people that it'd already seen in the training dataset). This is not what we want! 
+
+We want the model to learn patterns from the sensor data within a given minute, or in other words, to learn what a social context looks like  (not what a user looks like!) and carry that over to new unseen data to ultimately make a good prediction. Hence, I split my dataset by unique users into respective training and test datasets, and NOT rows! 
+
+*NOTE: also, another reason why is because minutes are not independent to each other; splitting by user would prevent correlated minutes from being split across the training and test datasets (e.g. if we were to split by minutes on 45 minutes where user is with co-workers, minutes would go both to the train and test datasets. The model would then see these highly correlated minutes during training, which would inflate test score (F1 score in our case).*
+
+With this in mind, I chose a test dataset of size 0.25, i.e. there will ~10 unique users' worth of data in the test dataset, and ~28 unique users' worth of data in the training dataset. I made sure too that the number of minutes in each split was roughly proportional to the split ratio; the training dataset has 23,425 minutes and the test dataset has 5,782 minutes (~80/20 split in terms of minutes).
+
+Now that how I split my training and test datasets is clear, let's talk about the actual model and the procedures I took.
+
+Since this is a binary classification problem, I chose to train a **balanced decision tree with max depth of 5** with the following 7 features:
+- `hour`
+- `discrete:wifi_status:is_reachable_via_wifi`
+- `discrete:battery_state:is_charging`
+- `discrete:ringer_mode:is_normal`
+- `discrete:ringer_mode:is_silent_no_vibrate`
+- `discrete:ringer_mode:is_silent_with_vibrate`
+- `discrete:app_state:is_active`
+
+*NOTE: since columns already come as features (i.e. categorical phone states already one-hot encoded as 1/0 columns), thanks to the researchers behind the ExtraSensory dataset, we don't need to transform any categorical variables. Each feature is already one-hot encoded if it's categorical, as denoted by 1s and 0s*
+
+*NOTE2: I briefly mentioned this in the data cleaning section, but imputation was not needed for this baseline model because all of these columns do not have any missing data. I will impute in the next section, when I create a better model, but this is just a starting point*
+
+Of the 7 features, one was quantitative discrete (`hour`), and the remaining six were categorical and (I will say this again) already one-hot encoded to be 1/0s in the original ExtraSensory dataset by the researchers. Thus, I had no need to do any encoding as that was already done for me, how neat!
+
+#### Performance of my baseline model
+
+On the test set of 10 users (5,782 minutes of data), my baseline tree performed as follows:
+
+| Class | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| co-workers (positive class) | 0.48 | 0.73 | **0.58** |
+| friends | 0.90 | 0.76 | 0.82 |
+
+Overall accuracy: 0.75
+
+Recall that my evaluation metric is the **F1 score for co-workers**, which is **0.58**. For comparison, a model that always predicts "friends" would get an F1 of 0 for co-workers, since it will never predict a single co-worker minute. Thus, the baseline model is learning something from the data, though it does not seem like much right now.
+
+The baseline model's **recall score of 0.73** is alright; in simple terms, it correctly predicts about three out of four co-worker minutes. The **precision score of 0.48** is not so great though; fewer than half of the minutes it labels as "co-workers" actually are. In other words, the model is quick to predict "co-workers" , but many of those predictions are actually friends minutes (that could "look" like a user is at work or a work-related setting although they're with friends). Additionally, my baseline model's **accuracy of 0.75** is exactly why I did not use it as my evaluation metric; it's actually lower than the accuracy of a model that always gusses "friends" on the test dataset, which would be about 0.765. 
+
+So! The final verdict is that our baseline model is ... meh. But this is alright though since it's a baseline model after all without many features. Below, we're going to create an even better model. Let's go!
