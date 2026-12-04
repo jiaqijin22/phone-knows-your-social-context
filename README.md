@@ -249,7 +249,7 @@ I wanted to find a column which the missingness of `audio_naive:mfcc0:mean` did 
 - **Test Statistic:** TVD between missingness and `app_state:is_active`
 - **Significance Level:** 0.05
 
-The observed TVD was **0.009**, with a p-value of **0.12**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
+The observed TVD was **0.009**, with a p-value of **0.13**, so we **fail to reject the null hypothesis**. Said similarly, we don't have any evidence that the missingness of `audio_naive:mfcc0:mean` depends on whether the app was open (`app_state:is_active`). Having an app open, the ExtraSensory app in the context, should not affect if audio gets recorded or not, and this permutation test supports that the missingness of `audio_naive:mfcc0:mean` is not dependent on `discrete:app_state:is_active`. Below is a graph of the permutation test with the observed TVD.
 
 <iframe
   src="assets/not_mar_permutation_test.html"
@@ -283,7 +283,7 @@ We performed 10,000 simulations under the null distribution in this permutation 
 
 #### Conclusion of the Hypothesis (Permutation) Test
 
-At the 0.05 significance level, **we reject the null hypothesis that friend and co-worker minutes follow the same hour-of-day distributions**. Our hypothesis testing resulted in our observed TVD (~0.458) being statistically significant with a p-value of 0.000; under the null distribution, none of the shuffled TVDs came close, with the largest being ~0.046.
+At the 0.05 significance level, **we reject the null hypothesis that friend and co-worker minutes follow the same hour-of-day distributions**. Our hypothesis testing resulted in our observed TVD (~0.458) being statistically significant with a p-value of 0.000; under the null distribution, none of the shuffled TVDs came close, with the largest being ~0.05.
 
 The data is consistent with friend and co-worker minutes following different hour-of-day distributions. Plotting friend and co-worker minute distributions (we did this in the EDA process, I also included it above), we see that co-worker minutes are concentrated from hour 6 to 20, while friend minutes are distributed throughout the day and cover all possible hours. Put another way, co-worker minutes are clustered during the working day, but friend minutes peak in the evening.
 
