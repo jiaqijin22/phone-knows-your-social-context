@@ -319,15 +319,15 @@ One note of caution: to do our hypothesis test, we assumed that minutes were ind
 
 Before I even explain my baseline model and its performance, I want to point out how I split my dataset and the rationale behind it. Recall that in the hypothesis test conclusion, I noted that 25 of the 38 users have only friends or co-worker minutes, and not both. If I blindly split the dataset by minutes (rows), it would be problematic because that would encourage a model to learn to recognize individual users and their respective phones (the model could only generalize to minutes for people that it'd already seen in the training dataset). This is not what we want! 
 
-We want the model to learn patterns from the sensor data within a given minute, or in other words, to learn what a social context looks like  (not what a user looks like!) and carry that over to new unseen data to ultimately make a good prediction. Hence, I split my dataset by unique users into respective training and test datasets, and NOT rows! 
+We want the model to learn patterns from the sensor data within a given minute, or in other words, to learn what a social context looks like  (not what a user looks like!) and carry that over to new unseen data to ultimately make a good prediction. Hence, I split my dataset by unique users into respective training and test sets, and NOT rows! 
 
-*NOTE: also, another reason why is because minutes are not independent to each other; splitting by user would prevent correlated minutes from being split across the training and test datasets (e.g. if we were to split by minutes on 45 minutes where user is with co-workers, minutes would go both to the train and test datasets. The model would then see these highly correlated minutes during training, which would inflate test score (F1 score in our case).*
+*NOTE: also, another reason why is because minutes are not independent to each other; splitting by user would prevent correlated minutes from being split across the training and test sets (e.g. if we were to split by minutes on 45 minutes where user is with co-workers, minutes would go both to the train and test sets. The model would then see these highly correlated minutes during training, which would inflate test score (F1 score in our case).*
 
-With this in mind, I chose a test dataset of size 0.25, i.e. there will ~10 unique users' worth of data in the test dataset, and ~28 unique users' worth of data in the training dataset. I made sure too that the number of minutes in each split was roughly proportional to the split ratio; the training dataset has 23,425 minutes and the test dataset has 5,782 minutes (~80/20 split in terms of minutes).
+With this in mind, I chose a test set of size 0.25, i.e. there will ~10 unique users' worth of data in the test set, and ~28 unique users' worth of data in the training set. I made sure too that the number of minutes in each split was roughly proportional to the split ratio; the training set has 23,425 minutes and the test set has 5,782 minutes (~80/20 split in terms of minutes).
 
-Now that how I split my training and test datasets is clear, let's talk about the actual model and the procedures I took.
+Now that how I split my training and test sets is clear, let's talk about the actual model and the procedures I took.
 
-Since this is a binary classification problem, I chose to train a **balanced decision tree with max depth of 5** with the following 7 features:
+Since this is a binary classification problem, I chose to train a **balanced decision tree classifier with max depth of 5** with the following 7 features:
 - `hour`
 - `discrete:wifi_status:is_reachable_via_wifi`
 - `discrete:battery_state:is_charging`
@@ -342,7 +342,7 @@ Since this is a binary classification problem, I chose to train a **balanced dec
 
 Of the 7 features, one was quantitative discrete (`hour`), and the remaining six were categorical and (I will say this again) already one-hot encoded to be 1/0s in the original ExtraSensory dataset by the researchers. Thus, I had no need to do any encoding as that was already done for me, how neat!
 
-#### Performance of my baseline model
+#### Performance of my Baseline Model
 
 On the test set of 10 users (5,782 minutes of data), my baseline tree performed as follows:
 
@@ -355,6 +355,95 @@ Overall accuracy: 0.75
 
 Recall that my evaluation metric is the **F1 score for co-workers**, which is **0.58**. For comparison, a model that always predicts "friends" would get an F1 of 0 for co-workers, since it will never predict a single co-worker minute. Thus, the baseline model is learning something from the data, though it does not seem like much right now.
 
-The baseline model's **recall score of 0.73** is alright; in simple terms, it correctly predicts about three out of four co-worker minutes. The **precision score of 0.48** is not so great though; fewer than half of the minutes it labels as "co-workers" actually are. In other words, the model is quick to predict "co-workers" , but many of those predictions are actually friends minutes (that could "look" like a user is at work or a work-related setting although they're with friends). Additionally, my baseline model's **accuracy of 0.75** is exactly why I did not use it as my evaluation metric; it's actually lower than the accuracy of a model that always gusses "friends" on the test dataset, which would be about 0.765. 
+The baseline model's **recall score of 0.73** is alright; in simple terms, it correctly predicts about three out of four co-worker minutes. The **precision score of 0.48** is not so great though; fewer than half of the minutes it labels as "co-workers" actually are. In other words, the model is quick to predict "co-workers" , but many of those predictions are actually friends minutes (that could "look" like a user is at work or a work-related setting although they're with friends). Additionally, my baseline model's **accuracy of 0.75** is exactly why I did not use it as my evaluation metric; it's actually lower than the accuracy of a model that always gusses "friends" on the test set, which would be about 0.765. 
 
 So! The final verdict is that our baseline model is ... meh. But this is alright though since it's a baseline model after all without many features. Below, we're going to create an even better model. Let's go!
+
+--- 
+
+## Final Model
+
+To make an model which improves upon my baseline model, which I will call the "final model", I first considered adding more features because my baseline only used 7. To do this, I took a careful look at each of the sensor groups and the specific columns of sensor data belonging to each group. 
+
+Here's a table of what the new features I added and why.
+
+| Sensor group | Features added | Why (my reasoning) |
+|---|---|---|
+| `audio_naive` | All 26 MFCC columns | They describe the *character* of the sound around the phone (e.g. an office and a restaurant should sound different) |
+| `audio_properties` | `max_abs_value` | The loudest moment in the recording (same as above, audio peaks should be different when in a friends vs. co-workers setting) |
+| `location` | `log_diameter`, `num_valid_updates`, `best_horizontal_accuracy` | `log_diameter` numerically captures how much the user moved around, which may differ between a day at work and time out with friends. The last two have to do with GPS quality, which can be weaker/stronger depending on whether a user is indoors or outdoors |
+| `discrete` | `battery_state:is_full` | Whether the phone was fully charged, which could reflect being plugged in at a desk for a long time. |
+
+*NOTE: I chose not to include the sensor group `location_quick_features` since it contains similar measurements to `location` but computed on the phone itself, while `location` was computed more carefully by the researchers. I also left out the remaining `location` columns because they either capture the features above or do not relate to differentiating between a friends vs. co-workers settings (e.g. altitude, vertical accuracy)*
+
+I also engineered two new features + one existing feature.
+
+1. `day_type`: this is a new column I created to specify whether a minute happened on a weekday or weekend, which gives potential insight to who users are with. Users are more likely to be with co-workers during weekdays and very rarely on weekends. And vice versa, users are more likely to be with friends on weekends than with weekdays.
+2. `hour_sin` and `hour_cos`: by transforming `hour` into a cyclical clock, times are now related to each other, just like an arrow on a clock. Without this, 11PM (hour 23) and 12AM (hour 0) would be treated as 23 hours apart. Do note that this is not a big problem with decision trees and by extension, random forests, by nature of splitting feature ranges. Sin/cos makes it easier to group hour into the same range, however.
+3. `Standarizing audio and location features by user`: why do we care to standarize? As we saw in some of the EDAs, the audio sensor data can have differently scaled distributions, and we strongly believe that it has to do with a user's phone type recording audio on a different scale, thus we would want to standarize on a user-to-user basis. If we standarized all minutes irrespective of user, it would completely ignore the bi-distributed audio features.
+
+This brings the count to 40 total features, 31 of which I added, 3 of which I engineered, and 6 from the baseline (excluding `hour` as it transformed into `hour_sin` and `hour_cos`)
+
+*NOTE: I imputed missing audio and location values with the median of each column since it is a common/typical value that is not skewed by outliers (as opposed to the mean). Audio columns only have about 3% missingness, whereas the location features I chose have ~19-22% missingness. I can impute this since missingness isn't high, and I am not attempting to measure the columns themselves but as data for the model (though imputed minutes carry less location information and would have to depend on audio/phone states). Additionally, dropping minutes with missing data would throw many minutes of useable data away plus remove these features which are arguably some really strong ones (as seen earlier).*
+
+With these newly added and engineered features, I trained (on the same training set as my baseline model) a **random forest classifier** which I tuned using **GridSearchCV** with **5-Fold GroupKFold** (folds also split by user, just like the train and test split for the same reason) to have the hyperparameters of a `max depth` of 3, `miniminum samples per leaf` of 15, and 250 `estimators`. *I searched over `max_depth` [3, 5, 10, 15], `min_samples_leaf` [10, 15, 20], and `n_estimators` [100, 200, 250, 300].*
+
+#### Performance of the Final Model
+
+On the same test set, here's how my final model compares to the baseline model:
+
+| Model | Precision (co-workers) | Recall (co-workers) | **F1 (co-workers)** | Accuracy |
+|---|---:|---:|---:|---:|
+| Baseline (decision tree, 7 features) | 0.48 | 0.73 | 0.58 | 0.75 |
+| Final (random forest, 40 features) | 0.66 | 0.67 | **0.67** | 0.84 |
+
+Our final model's F1 score for co-workers improved from **0.58 to 0.67** from the baseline model, which is a ~0.09 improvement!
+
+The biggest improvement, however, was a precision increase for co-worker classification from 0.48 in the baseline to 0.66 in the final model, which means that it's correct about two thirds of the time instead of less than half of the time. Recall decreased slightly from 0.73 to 0.67, which means that our model is now a little more careful in predicting "co-workers" (it trades missed co-worker minutes, i.e. recall, for fewer false alarms, i.e. precision), but accuracy rose from 0.75 to 0.84, which beats the accuracy score from always guessing "friends", which the baseline model failed to beat. All of this explains the increase in the F1 score, as that is a combination of the precision and recall score, of which precision increased much more relative to the small decrease in recall.
+
+Below is a confusion matrix for the curious reader.
+
+[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
+<iframe
+  src="assets/bi_eda_1.html"
+  width="100%"
+  height="600"
+  frameborder="0"
+></iframe>
+
+One last thing for this project! Is my model "fair"? Let's see below.
+
+---
+
+## Fairness Analysis
+
+Is my final model fair for different groups of people? 
+
+Recall that earlier that we saw two different`audio_properties:max_abs_value` distributions that are offset from each other, which we think could be due to different phones recording audio on different scales? I'll call the left distribution with mostly negative values "lower-range" phones and the right distribution with mostly positive values "upper-range" phones. I.e. each user is labeled by where most of their audio peak levels fall.
+
+Let's conduct a fairness test on my model to see whether it performs equally between users with "lower-range" phones and "upper-range" phones. To do this, we'll do a permutation test for model fairness, using model precision as the evaluation metric. Here's the setup:
+
+- **Null Hypothesis**: My final model is fair. Its precision for users with "lower-range" phones and "upper-range" phones are roughly the same, and any differences are due to random chance.
+- **Alternative Hypothesis**: My final model is unfair. Its precision for "upper-range" phones differs from its precision for "lower-range" phones.
+- **Test Statistic**: absolute precision difference between "upper-range" and "lower-range" phone users.
+- **Significance Level**: 0.05
+
+5,000 simulations under the null were performed for this permutation test. Here's a graph below with those simulated precision gaps.
+
+<iframe
+  src="assets/fairness_test.html"
+  width="100%"
+  height="470"
+  frameborder="0"
+></iframe>
+
+From the 5,000 shuffled precision gaps (largest being ~0.09) which were simulated under the null, none of them were as large as the observed precision gap of 0.227. The model's precision when predicting "co-workers" is 0.73 for "upper-range" phones and 0.50 for "lower-range" phones, so predictions for "upper-range" phone users are correct more often than for "lower range" phones. 
+
+This resulted in a p-value of 0.000 and thus the observed precision gap is statistically significant, so we **reject the null hypothesis**.
+
+However, there are some limitations to this permutation test and analysis. Namely, ~49% of "upper-range" phone minutes are co-workers compared to ~12% for "lower-range" phone minutes. Precision is usually higher when the positive class (co-workers) is more common, which may explain why the model is more precise for "upper-range" phone users partly because there is a larger share of co-worker minutes in that group compared to the "lower-range" phone group.
+
+So, in conclusion, because my final model exhibits a statistically significant precision gap between the two phone types, it would serve "lower-range" phones worse with far more false alarms for co-workers (gets half of "co-worker" predictions wrong, compared to a quarter for "upper-range" phones). A better and fairer model would need more training data for each phone type (and have a fairness test conducted thereafter as well).
+
+---
+
