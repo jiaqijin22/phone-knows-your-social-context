@@ -403,9 +403,8 @@ The biggest improvement, however, was a precision increase for co-worker classif
 
 Below is a confusion matrix for the curious reader.
 
-[THIS IS A PLACEHOLDER, CHANGE WHEN FORMATING]
 <iframe
-  src="assets/bi_eda_1.html"
+  src="assets/final_model_confusion_matrix"
   width="100%"
   height="600"
   frameborder="0"
